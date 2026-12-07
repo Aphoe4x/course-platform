@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Enrolment;
+use App\Models\Lesson;
+use App\Models\LessonProgress;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -37,8 +39,17 @@ class CourseController extends Controller
     {
         $user = $request->user();
 
+        $enrolment = $user
+            ? Enrolment::query()
+                ->where('course_id', $course->id)
+                ->where('user_id', $user->id)
+                ->first()
+            : null;
+
+        $isOwner = $user !== null && $user->id === $course->user_id;
+
         abort_unless(
-            $course->isPublished() || ($user !== null && ($user->id === $course->user_id || $user->isAdmin())),
+            $course->isPublished() || $isOwner || $enrolment !== null || ($user?->isAdmin() ?? false),
             404
         );
 
@@ -49,18 +60,27 @@ class CourseController extends Controller
             'quizzes' => fn ($query) => $query->withCount('questions'),
         ]);
 
-        $enrolment = $user
-            ? Enrolment::query()
-                ->where('course_id', $course->id)
+        $completedLessonIds = [];
+
+        if ($user !== null && $enrolment !== null) {
+            $completedLessonIds = LessonProgress::query()
                 ->where('user_id', $user->id)
-                ->first()
-            : null;
+                ->whereIn('lesson_id', $course->lessons->pluck('id'))
+                ->pluck('lesson_id')
+                ->all();
+        }
+
+        $nextLesson = $course->lessons->first(
+            fn (Lesson $lesson) => ! in_array($lesson->id, $completedLessonIds, true)
+        );
 
         return view('courses.show', [
             'course' => $course,
             'enrolment' => $enrolment,
-            'isOwner' => $user !== null && $user->id === $course->user_id,
+            'isOwner' => $isOwner,
             'publishedCount' => $course->tutor->courses()->published()->count(),
+            'completedLessonIds' => $completedLessonIds,
+            'nextLesson' => $nextLesson,
         ]);
     }
 }

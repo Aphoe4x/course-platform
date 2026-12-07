@@ -4,7 +4,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrolmentController;
+use App\Http\Controllers\LearningController;
+use App\Http\Controllers\LessonController;
 use App\Http\Controllers\MaterialDownloadController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\Tutor\CourseController as TutorCourseController;
 use App\Http\Controllers\Tutor\LessonController as TutorLessonController;
 use App\Http\Controllers\Tutor\MaterialController as TutorMaterialController;
@@ -14,6 +17,7 @@ Route::view('/', 'home')->name('home');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
+Route::get('/courses/{course}/lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
@@ -24,8 +28,13 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/learning', [LearningController::class, 'index'])->name('learning.index');
+
     Route::post('/courses/{course}/enrol', [EnrolmentController::class, 'store'])->name('enrolments.store');
     Route::delete('/courses/{course}/enrol', [EnrolmentController::class, 'destroy'])->name('enrolments.destroy');
+
+    Route::post('/lessons/{lesson}/complete', [ProgressController::class, 'store'])->name('lessons.complete');
+    Route::delete('/lessons/{lesson}/complete', [ProgressController::class, 'destroy'])->name('lessons.incomplete');
 
     Route::get('/materials/{material}/download', MaterialDownloadController::class)->name('materials.download');
 

@@ -5,6 +5,12 @@
         $durationLabel = \App\Models\Course::durationLabel($course->totalDurationMinutes());
         $materialCount = $course->materials->count();
         $quizCount = $course->quizzes->count();
+        $completedCount = count($completedLessonIds);
+        $lessonTotal = $course->lessons->count();
+        $progressPercent = $enrolment && $lessonTotal > 0
+            ? (int) round($completedCount / $lessonTotal * 100)
+            : 0;
+        $continueLesson = $nextLesson ?? $course->lessons->first();
     @endphp
 
     <div class="page">
@@ -69,20 +75,40 @@
                         @else
                             <ol class="curriculum">
                                 @foreach ($course->lessons as $lesson)
+                                    @php
+                                        $isComplete = in_array($lesson->id, $completedLessonIds, true);
+                                        $canOpen = $lesson->is_free || $enrolment || $isOwner;
+                                    @endphp
                                     <li class="curriculum-item">
-                                        <span class="lesson-number {{ $lesson->is_free ? 'is-free' : '' }}">{{ $loop->iteration }}</span>
-                                        <div style="min-width: 0;">
-                                            <div class="small" style="font-weight: 600;">{{ $lesson->title }}</div>
-                                            <div class="tiny muted">
-                                                {{ $lesson->duration_minutes ? $lesson->duration_minutes.' min' : 'Lesson' }}
-                                                @if (filled($lesson->summary)) · {{ Str::limit($lesson->summary, 70) }} @endif
-                                            </div>
-                                        </div>
-                                        @if ($lesson->is_free)
-                                            <span class="badge badge-blue">Free preview</span>
-                                        @elseif ($enrolment || $isOwner)
-                                            <span class="badge badge-green">Unlocked</span>
+                                        @if ($canOpen)
+                                            <a class="curriculum-link" href="{{ route('lessons.show', [$course, $lesson]) }}">
+                                                <span class="lesson-number {{ $isComplete ? 'is-complete' : ($lesson->is_free ? 'is-free' : '') }}">
+                                                    {{ $isComplete ? '✓' : $loop->iteration }}
+                                                </span>
+                                                <div style="min-width: 0;">
+                                                    <div class="small lesson-title" style="font-weight: 600;">{{ $lesson->title }}</div>
+                                                    <div class="tiny muted">
+                                                        {{ $lesson->duration_minutes ? $lesson->duration_minutes.' min' : 'Lesson' }}
+                                                        @if (filled($lesson->summary)) · {{ Str::limit($lesson->summary, 70) }} @endif
+                                                    </div>
+                                                </div>
+                                                @if ($isComplete)
+                                                    <span class="badge badge-green">Completed</span>
+                                                @elseif ($lesson->is_free)
+                                                    <span class="badge badge-blue">Free preview</span>
+                                                @else
+                                                    <span class="badge badge-green">Unlocked</span>
+                                                @endif
+                                            </a>
                                         @else
+                                            <span class="lesson-number">{{ $loop->iteration }}</span>
+                                            <div style="min-width: 0; flex: 1;">
+                                                <div class="small" style="font-weight: 600;">{{ $lesson->title }}</div>
+                                                <div class="tiny muted">
+                                                    {{ $lesson->duration_minutes ? $lesson->duration_minutes.' min' : 'Lesson' }}
+                                                    @if (filled($lesson->summary)) · {{ Str::limit($lesson->summary, 70) }} @endif
+                                                </div>
+                                            </div>
                                             <span class="badge">Enrolled only</span>
                                         @endif
                                     </li>
@@ -166,8 +192,10 @@
                                             <a class="btn btn-primary btn-block" href="{{ route('tutor.courses.edit', $course) }}">Manage course</a>
                                         @endif
                                     @elseif ($enrolment)
-                                        @if (Route::has('learning.show'))
-                                            <a class="btn btn-primary btn-block" href="{{ route('learning.show', $course) }}">Continue learning</a>
+                                        @if ($continueLesson)
+                                            <a class="btn btn-primary btn-block" href="{{ route('lessons.show', [$course, $continueLesson]) }}">
+                                                {{ $completedCount > 0 ? 'Continue learning' : 'Start learning' }}
+                                            </a>
                                         @endif
                                         <form method="POST" action="{{ route('enrolments.destroy', $course) }}" style="margin-top: 10px;">
                                             @csrf
@@ -188,6 +216,24 @@
                                     </p>
                                 @endauth
                             </div>
+
+                            @if ($enrolment && $lessonTotal > 0)
+                                <div style="margin-top: 18px;">
+                                    <div class="progress-meta" style="margin-top: 0;">
+                                        <span>Your progress</span>
+                                        <span style="font-weight: 600; color: var(--text);">{{ $progressPercent }}%</span>
+                                    </div>
+                                    <div class="progress-track" style="margin-top: 6px;">
+                                        <div class="progress-fill" style="width: {{ $progressPercent }}%;"></div>
+                                    </div>
+                                    <div class="progress-meta">
+                                        <span>{{ $completedCount }} of {{ $lessonTotal }} lessons</span>
+                                        @if ($progressPercent === 100)
+                                            <span style="color: var(--success); font-weight: 600;">Course complete</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
 
                             <ul class="buy-list">
                                 <li><span>Lessons</span><strong>{{ $course->lessons->count() }}</strong></li>
