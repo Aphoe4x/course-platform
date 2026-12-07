@@ -8,9 +8,13 @@ use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\MaterialDownloadController;
 use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\QuizAttemptController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\Tutor\CourseController as TutorCourseController;
 use App\Http\Controllers\Tutor\LessonController as TutorLessonController;
 use App\Http\Controllers\Tutor\MaterialController as TutorMaterialController;
+use App\Http\Controllers\Tutor\QuestionController as TutorQuestionController;
+use App\Http\Controllers\Tutor\QuizController as TutorQuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -38,6 +42,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/materials/{material}/download', MaterialDownloadController::class)->name('materials.download');
 
+    Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+    Route::post('/quizzes/{quiz}/submit', [QuizController::class, 'submit'])->name('quizzes.submit');
+    Route::get('/quizzes/{quiz}/attempts/{attempt}', [QuizAttemptController::class, 'show'])->name('quizzes.result');
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
 
@@ -59,4 +67,16 @@ Route::middleware(['auth', 'tutor'])->prefix('tutor')->name('tutor.')->group(fun
 
     Route::post('/courses/{course}/materials', [TutorMaterialController::class, 'store'])->name('materials.store');
     Route::delete('/materials/{material}', [TutorMaterialController::class, 'destroy'])->name('materials.destroy');
+
+    Route::get('/courses/{course}/quizzes/create', [TutorQuizController::class, 'create'])->name('quizzes.create');
+    Route::post('/courses/{course}/quizzes', [TutorQuizController::class, 'store'])->name('quizzes.store');
+    Route::get('/quizzes/{quiz}/edit', [TutorQuizController::class, 'edit'])->name('quizzes.edit');
+    Route::put('/quizzes/{quiz}', [TutorQuizController::class, 'update'])->name('quizzes.update');
+    Route::delete('/quizzes/{quiz}', [TutorQuizController::class, 'destroy'])->name('quizzes.destroy');
+
+    Route::get('/quizzes/{quiz}/questions/create', [TutorQuestionController::class, 'create'])->name('questions.create');
+    Route::post('/quizzes/{quiz}/questions', [TutorQuestionController::class, 'store'])->name('questions.store');
+    Route::get('/questions/{question}/edit', [TutorQuestionController::class, 'edit'])->name('questions.edit');
+    Route::put('/questions/{question}', [TutorQuestionController::class, 'update'])->name('questions.update');
+    Route::delete('/questions/{question}', [TutorQuestionController::class, 'destroy'])->name('questions.destroy');
 });

@@ -125,6 +125,51 @@
             </div>
 
             <div class="card" style="margin-top: 20px;">
+                <div class="card-head" style="align-items: center;">
+                    <div>
+                        <h2 style="font-size: 1.05rem;">Quizzes</h2>
+                        <p class="tiny muted" style="margin-top: 2px;">Auto-graded questions students answer after the lessons.</p>
+                    </div>
+                    <a class="btn btn-sm btn-primary" href="{{ route('tutor.quizzes.create', $course) }}">Add quiz</a>
+                </div>
+
+                @if ($course->quizzes->isEmpty())
+                    <div class="empty-state">
+                        <h3>No quizzes yet</h3>
+                        <p>Add a quiz to check what students learned.</p>
+                        <p style="margin-top: 16px;">
+                            <a class="btn btn-primary btn-sm" href="{{ route('tutor.quizzes.create', $course) }}">Create the first quiz</a>
+                        </p>
+                    </div>
+                @else
+                    <ul class="manage-list">
+                        @foreach ($course->quizzes as $quiz)
+                            <li class="manage-row">
+                                <span class="resource-icon">Q</span>
+                                <div class="manage-main">
+                                    <div class="small" style="font-weight: 600;">{{ $quiz->title }}</div>
+                                    <div class="tiny muted">
+                                        {{ $quiz->questions_count }} {{ Str::plural('question', $quiz->questions_count) }}
+                                        · pass mark {{ $quiz->pass_mark }}%
+                                        @if ($quiz->lesson) · {{ $quiz->lesson->title }} @endif
+                                    </div>
+                                </div>
+                                <div class="manage-actions">
+                                    <a class="btn btn-sm" href="{{ route('tutor.quizzes.edit', $quiz) }}">Edit</a>
+                                    <form method="POST" action="{{ route('tutor.quizzes.destroy', $quiz) }}"
+                                          onsubmit="return confirm('Delete “{{ $quiz->title }}” and all of its questions?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
                 <div class="card-head">
                     <div>
                         <h2 style="font-size: 1.05rem;">Study materials</h2>

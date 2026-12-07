@@ -986,6 +986,11 @@ hr {
     text-decoration: none;
 }
 
+.breadcrumb + .eyebrow {
+    display: block;
+    margin-top: 4px;
+}
+
 .course-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -1468,6 +1473,117 @@ hr {
     color: var(--success);
 }
 
+/* Quizzes ----------------------------------------------------------------- */
+
+.quiz-question {
+    border: 1px solid var(--border);
+    padding: 22px;
+}
+
+.quiz-legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.quiz-prompt {
+    margin: 0 0 16px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.option-list {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.option-item:hover {
+    border-color: var(--accent);
+}
+
+.option-item input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    accent-color: var(--accent);
+}
+
+.option-item.is-correct {
+    border-color: #b9dfc9;
+    background: var(--success-soft);
+    cursor: default;
+}
+
+.option-item.is-wrong {
+    border-color: #ecc9c4;
+    background: var(--danger-soft);
+    cursor: default;
+}
+
+.option-marker {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    font-weight: 700;
+    color: var(--success);
+}
+
+.option-item.is-wrong .option-marker {
+    color: var(--danger);
+}
+
+.score-hero {
+    text-align: right;
+}
+
+.score-hero strong {
+    display: block;
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.question-option-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.option-letter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
 /* Footer ------------------------------------------------------------------ */
 
 .site-footer {
@@ -1591,6 +1707,10 @@ hr {
     .card-pad,
     .card-body {
         padding: 20px;
+    }
+
+    .score-hero {
+        text-align: left;
     }
 
     .section {
