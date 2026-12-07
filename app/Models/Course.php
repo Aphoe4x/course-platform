@@ -110,4 +110,35 @@ class Course extends Model
     {
         return $this->lessons()->count();
     }
+
+    public function totalDurationMinutes(): int
+    {
+        return (int) $this->lessons->sum('duration_minutes');
+    }
+
+    public function isFree(): bool
+    {
+        return (float) $this->price <= 0;
+    }
+
+    public static function durationLabel(int $minutes): string
+    {
+        if ($minutes <= 0) {
+            return 'Self-paced';
+        }
+
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+        $parts = [];
+
+        if ($hours > 0) {
+            $parts[] = $hours.' hr'.($hours > 1 ? 's' : '');
+        }
+
+        if ($rest > 0) {
+            $parts[] = $rest.' min';
+        }
+
+        return implode(' ', $parts);
+    }
 }

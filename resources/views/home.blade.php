@@ -11,11 +11,14 @@
                     Every course is built around a real project you can finish — not just watch.
                 </p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary btn-lg" href="{{ route('register') }}">Start learning free</a>
                     @auth
-                        <a class="btn btn-lg" href="{{ Route::has('learning.index') ? route('learning.index') : route('home') }}">Go to my learning</a>
+                        <a class="btn btn-primary btn-lg" href="{{ route('courses.index') }}">Browse courses</a>
+                        @if (Route::has('learning.index'))
+                            <a class="btn btn-lg" href="{{ route('learning.index') }}">My learning</a>
+                        @endif
                     @else
-                        <a class="btn btn-lg" href="{{ route('login') }}">I already have an account</a>
+                        <a class="btn btn-primary btn-lg" href="{{ route('register') }}">Start learning free</a>
+                        <a class="btn btn-lg" href="{{ route('courses.index') }}">Browse courses</a>
                     @endauth
                 </div>
                 <p class="hero-note">No card required. Create a free account and enrol in a published course.</p>

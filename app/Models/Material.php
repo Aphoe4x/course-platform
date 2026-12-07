@@ -42,4 +42,19 @@ class Material extends Model
     {
         return strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
     }
+
+    public function humanSize(): string
+    {
+        $bytes = (int) $this->size;
+
+        if ($bytes < 1024) {
+            return $bytes.' B';
+        }
+
+        if ($bytes < 1024 * 1024) {
+            return number_format($bytes / 1024).' KB';
+        }
+
+        return number_format($bytes / 1048576, 1).' MB';
+    }
 }
