@@ -985,6 +985,26 @@ hr {
     }
 }
 
+@media (max-width: 480px) {
+    .hero-panel-body {
+        padding: 16px;
+    }
+
+    .mini-row {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .mini-row .badge {
+        display: none;
+    }
+
+    .mini-thumb {
+        width: 36px;
+        height: 36px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
