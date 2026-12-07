@@ -1,59 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CoursePlatform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An online course platform built with Laravel. Tutors publish video lessons, study materials and auto-graded quizzes; students enrol, watch lessons, track their progress and take quizzes — all without a payment provider, cloud storage or any external API.
 
-## About Laravel
+The interface is a small, deliberate design system: an `#f5f5f5` canvas, white cards, `#e8e8e8` borders and one blue accent (`#0972d5`).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What it does
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**For students**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Browse a searchable catalogue of published courses.
+- Open free preview lessons without an account.
+- Enrol for free and keep access to a course even if the tutor unpublishes it later.
+- Watch lessons with the native HTML video player and read the lesson notes.
+- Download study materials attached to the course or to a single lesson.
+- Mark lessons complete and watch the course progress bar fill up.
+- Take quizzes as many times as they like, then review every answer against the correct one.
+- See every enrolled course, with progress, on **My learning**.
 
-## Learning Laravel
+**For tutors**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Create, edit, publish and unpublish courses.
+- Add lessons in order, with an optional MP4/WebM/MOV video and written notes.
+- Upload PDF, DOC, DOCX, PPT, PPTX, ZIP or TXT study materials.
+- Build quizzes with multiple-choice or true/false questions and a pass mark.
+- See enrolment counts and quiz question counts in the teaching workspace.
+- All course content is owned per tutor: permissions are enforced with a policy, not just hidden links.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Stack
 
-## Laravel Sponsors
+- PHP 8.2 and Laravel 12
+- Blade templates with plain CSS (no JS bundler)
+- SQLite by default (any Laravel-supported database works)
+- Session authentication written in the app — no starter kit, no external auth service
+- Local filesystem disk for covers, videos and materials
+- Pest/PHPUnit feature tests
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Getting started
 
-### Premium Partners
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Open <http://127.0.0.1:8000>.
 
-## Contributing
+### Demo accounts
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Role | Email | Password |
+| --- | --- | --- |
+| Tutor | `tutor@example.com` | `password` |
+| Student | `student@example.com` | `password` |
 
-## Code of Conduct
+The seeder creates three published courses, one draft, lessons, study materials, quizzes and a partially completed enrolment for the demo student.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Tests
 
-## Security Vulnerabilities
+```bash
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The suite covers registration and login, the public catalogue, enrolment, tutor ownership rules, file uploads and download permissions, lesson access, progress tracking and quiz grading.
 
-## License
+## Project layout
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+app/Http/Controllers          Public, learning and tutor controllers
+app/Http/Requests/Tutor       Validated form requests for tutor content
+app/Http/Middleware           EnsureUserIsTutor
+app/Models                    Course, Lesson, Material, Quiz, Question, ...
+app/Policies                  CoursePolicy
+database/migrations           Courses, lessons, materials, quizzes, attempts, enrolments
+database/seeders              DemoSeeder
+resources/views               Blade pages for catalogue, learning and teaching
+public/css/app.css            The whole design system
+tests/Feature                 Feature coverage for every flow above
+```
+
+## Notes
+
+- Every course is free. The schema keeps a `price` column and the detail page renders it, but no checkout or payment gateway is included.
+- Uploads are stored on the local `public` disk and served from `public/storage`; there is no cloud SDK.
+- Videos are rendered with a plain `<video>` element, so no player library is required.
+- Quizzes are graded on the server; correct answers are never sent to the browser before submission.

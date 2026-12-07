@@ -156,6 +156,233 @@ class DemoSeeder extends Seeder
                 'price' => 0,
             ]
         );
+
+        $this->seedJavascriptCourse($tutor, $student);
+        $this->seedApiCourse($tutor);
+    }
+
+    private function seedJavascriptCourse(User $tutor, User $student): void
+    {
+        $course = Course::query()->updateOrCreate(
+            ['slug' => 'javascript-interactivity'],
+            [
+                'user_id' => $tutor->id,
+                'title' => 'JavaScript for Interactivity',
+                'summary' => 'Add behaviour to a page: events, DOM updates and a small component you can reuse.',
+                'description' => 'A hands-on follow-up to the web development course. You will wire up events, update the page from data, and finish with a small component built from scratch — no framework required.',
+                'level' => 'beginner',
+                'status' => Course::STATUS_PUBLISHED,
+                'price' => 0,
+            ]
+        );
+
+        $lessons = [
+            [
+                'slug' => 'events-and-the-dom',
+                'title' => 'Events and the DOM',
+                'summary' => 'Select elements and react to clicks, input and submit events.',
+                'content' => 'We start by selecting elements with querySelector, then attach listeners that respond to real user actions. You will see why event delegation keeps long lists manageable.',
+                'position' => 1,
+                'duration_minutes' => 16,
+                'is_free' => true,
+            ],
+            [
+                'slug' => 'updating-the-page',
+                'title' => 'Updating the page',
+                'summary' => 'Render lists from data and keep the markup in sync.',
+                'content' => 'Learn to build DOM nodes from an array, update text safely, and avoid the innerHTML habits that make pages fragile.',
+                'position' => 2,
+                'duration_minutes' => 22,
+                'is_free' => false,
+            ],
+            [
+                'slug' => 'building-a-small-component',
+                'title' => 'Building a small component',
+                'summary' => 'Package behaviour behind a function with a clear public interface.',
+                'content' => 'We finish with a reusable component: one function that takes a root element and data, renders the UI and exposes the few methods the rest of the page needs.',
+                'position' => 3,
+                'duration_minutes' => 27,
+                'is_free' => false,
+            ],
+        ];
+
+        $models = [];
+
+        foreach ($lessons as $data) {
+            $models[$data['slug']] = Lesson::query()->updateOrCreate(
+                ['course_id' => $course->id, 'slug' => $data['slug']],
+                $data
+            );
+        }
+
+        $notesPath = 'materials/javascript-interactivity-notes.txt';
+        Storage::disk('public')->put($notesPath, "Starter notes\n\n- Select elements before wiring events.\n- Render from data, not from strings.\n- Keep one component per file.\n");
+
+        Material::query()->updateOrCreate(
+            ['course_id' => $course->id, 'title' => 'Starter notes'],
+            [
+                'lesson_id' => $models['events-and-the-dom']->id,
+                'file_path' => $notesPath,
+                'file_type' => 'txt',
+                'size' => Storage::disk('public')->size($notesPath),
+            ]
+        );
+
+        $quiz = Quiz::query()->updateOrCreate(
+            ['course_id' => $course->id, 'title' => 'JavaScript basics quiz'],
+            [
+                'lesson_id' => $models['events-and-the-dom']->id,
+                'description' => 'Two questions on selecting elements and handling events.',
+                'pass_mark' => 50,
+            ]
+        );
+
+        $questions = [
+            [
+                'question' => 'Which method finds the first element that matches a CSS selector?',
+                'options' => [
+                    ['text' => 'document.querySelector()', 'correct' => true],
+                    ['text' => 'document.getElement()', 'correct' => false],
+                    ['text' => 'document.find()', 'correct' => false],
+                ],
+            ],
+            [
+                'question' => 'True or false: addEventListener can attach more than one listener to the same element.',
+                'type' => Question::TYPE_TRUE_FALSE,
+                'options' => [
+                    ['text' => 'True', 'correct' => true],
+                    ['text' => 'False', 'correct' => false],
+                ],
+            ],
+        ];
+
+        foreach ($questions as $index => $data) {
+            Question::query()->updateOrCreate(
+                ['quiz_id' => $quiz->id, 'question' => $data['question']],
+                [
+                    'type' => $data['type'] ?? Question::TYPE_MULTIPLE_CHOICE,
+                    'options' => $data['options'],
+                    'position' => $index + 1,
+                ]
+            );
+        }
+
+        Enrolment::query()->updateOrCreate(
+            ['course_id' => $course->id, 'user_id' => $student->id],
+            ['enrolled_at' => now()->subDays(2)]
+        );
+
+        LessonProgress::query()->updateOrCreate(
+            ['lesson_id' => $models['events-and-the-dom']->id, 'user_id' => $student->id],
+            ['completed_at' => now()->subDay()]
+        );
+    }
+
+    private function seedApiCourse(User $tutor): void
+    {
+        $course = Course::query()->updateOrCreate(
+            ['slug' => 'apis-with-laravel'],
+            [
+                'user_id' => $tutor->id,
+                'title' => 'APIs with Laravel',
+                'summary' => 'Design, build and test a small JSON API the way a production app would.',
+                'description' => 'From resource routes to validation and feature tests, this course walks through the parts of an API that survive contact with real clients. Every lesson ends with something you can run.',
+                'level' => 'intermediate',
+                'status' => Course::STATUS_PUBLISHED,
+                'price' => 0,
+            ]
+        );
+
+        $lessons = [
+            [
+                'slug' => 'routes-and-resources',
+                'title' => 'Routes and resources',
+                'summary' => 'Map HTTP verbs to controller actions and shape the JSON response.',
+                'content' => 'We define resource routes, keep controllers thin, and return consistent JSON envelopes so clients know what to expect.',
+                'position' => 1,
+                'duration_minutes' => 20,
+                'is_free' => false,
+            ],
+            [
+                'slug' => 'validation-and-errors',
+                'title' => 'Validation and errors',
+                'summary' => 'Reject bad input with useful 422 responses.',
+                'content' => 'Form requests keep validation out of controllers. We standardise the error shape and make sure clients can show a useful message.',
+                'position' => 2,
+                'duration_minutes' => 24,
+                'is_free' => false,
+            ],
+            [
+                'slug' => 'testing-the-api',
+                'title' => 'Testing the API',
+                'summary' => 'Cover the happy path and the failure cases with feature tests.',
+                'content' => 'We write feature tests for each endpoint, assert status codes and JSON structure, and use factories to keep the tests readable.',
+                'position' => 3,
+                'duration_minutes' => 18,
+                'is_free' => false,
+            ],
+        ];
+
+        $models = [];
+
+        foreach ($lessons as $data) {
+            $models[$data['slug']] = Lesson::query()->updateOrCreate(
+                ['course_id' => $course->id, 'slug' => $data['slug']],
+                $data
+            );
+        }
+
+        $pdfPath = 'materials/apis-with-laravel-routes.pdf';
+        Storage::disk('public')->put($pdfPath, $this->placeholderPdf());
+
+        Material::query()->updateOrCreate(
+            ['course_id' => $course->id, 'title' => 'Route reference'],
+            [
+                'lesson_id' => $models['routes-and-resources']->id,
+                'file_path' => $pdfPath,
+                'file_type' => 'pdf',
+                'size' => Storage::disk('public')->size($pdfPath),
+            ]
+        );
+
+        $quiz = Quiz::query()->updateOrCreate(
+            ['course_id' => $course->id, 'title' => 'API design quiz'],
+            [
+                'lesson_id' => $models['validation-and-errors']->id,
+                'description' => 'Check the status codes and validation rules from the lessons.',
+                'pass_mark' => 60,
+            ]
+        );
+
+        $questions = [
+            [
+                'question' => 'Which status code should an API return for invalid input?',
+                'options' => [
+                    ['text' => '422 Unprocessable Content', 'correct' => true],
+                    ['text' => '200 OK', 'correct' => false],
+                    ['text' => '301 Moved Permanently', 'correct' => false],
+                ],
+            ],
+            [
+                'question' => 'True or false: form requests can keep controllers free of validation rules.',
+                'type' => Question::TYPE_TRUE_FALSE,
+                'options' => [
+                    ['text' => 'True', 'correct' => true],
+                    ['text' => 'False', 'correct' => false],
+                ],
+            ],
+        ];
+
+        foreach ($questions as $index => $data) {
+            Question::query()->updateOrCreate(
+                ['quiz_id' => $quiz->id, 'question' => $data['question']],
+                [
+                    'type' => $data['type'] ?? Question::TYPE_MULTIPLE_CHOICE,
+                    'options' => $data['options'],
+                    'position' => $index + 1,
+                ]
+            );
+        }
     }
 
     private function placeholderPdf(): string
