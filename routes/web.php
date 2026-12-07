@@ -4,6 +4,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrolmentController;
+use App\Http\Controllers\MaterialDownloadController;
+use App\Http\Controllers\Tutor\CourseController as TutorCourseController;
+use App\Http\Controllers\Tutor\LessonController as TutorLessonController;
+use App\Http\Controllers\Tutor\MaterialController as TutorMaterialController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
@@ -23,5 +27,27 @@ Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/enrol', [EnrolmentController::class, 'store'])->name('enrolments.store');
     Route::delete('/courses/{course}/enrol', [EnrolmentController::class, 'destroy'])->name('enrolments.destroy');
 
+    Route::get('/materials/{material}/download', MaterialDownloadController::class)->name('materials.download');
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+});
+
+Route::middleware(['auth', 'tutor'])->prefix('tutor')->name('tutor.')->group(function () {
+    Route::get('/courses', [TutorCourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/create', [TutorCourseController::class, 'create'])->name('courses.create');
+    Route::post('/courses', [TutorCourseController::class, 'store'])->name('courses.store');
+    Route::get('/courses/{course}/edit', [TutorCourseController::class, 'edit'])->name('courses.edit');
+    Route::put('/courses/{course}', [TutorCourseController::class, 'update'])->name('courses.update');
+    Route::delete('/courses/{course}', [TutorCourseController::class, 'destroy'])->name('courses.destroy');
+    Route::patch('/courses/{course}/publish', [TutorCourseController::class, 'publish'])->name('courses.publish');
+    Route::patch('/courses/{course}/unpublish', [TutorCourseController::class, 'unpublish'])->name('courses.unpublish');
+
+    Route::get('/courses/{course}/lessons/create', [TutorLessonController::class, 'create'])->name('lessons.create');
+    Route::post('/courses/{course}/lessons', [TutorLessonController::class, 'store'])->name('lessons.store');
+    Route::get('/lessons/{lesson}/edit', [TutorLessonController::class, 'edit'])->name('lessons.edit');
+    Route::put('/lessons/{lesson}', [TutorLessonController::class, 'update'])->name('lessons.update');
+    Route::delete('/lessons/{lesson}', [TutorLessonController::class, 'destroy'])->name('lessons.destroy');
+
+    Route::post('/courses/{course}/materials', [TutorMaterialController::class, 'store'])->name('materials.store');
+    Route::delete('/materials/{material}', [TutorMaterialController::class, 'destroy'])->name('materials.destroy');
 });

@@ -117,7 +117,7 @@
                             You keep control of the draft until you are ready.
                         </p>
                     </div>
-                    <a class="btn btn-primary" href="{{ route('register') }}">Create a tutor account</a>
+                    <a class="btn btn-primary" href="{{ route('register', ['role' => 'tutor']) }}">Create a tutor account</a>
                 </div>
             </div>
         </div>

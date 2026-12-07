@@ -37,9 +37,27 @@ class Lesson extends Model
     {
         static::saving(function (Lesson $lesson) {
             if (blank($lesson->slug)) {
-                $lesson->slug = Str::slug($lesson->title) ?: 'lesson';
+                $lesson->slug = static::uniqueSlug((int) $lesson->course_id, (string) $lesson->title, $lesson->id);
             }
         });
+    }
+
+    public static function uniqueSlug(int $courseId, string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'lesson';
+        $slug = $base;
+        $i = 2;
+
+        while (static::query()
+            ->where('course_id', $courseId)
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
     }
 
     /** @return BelongsTo<Course, $this> */

@@ -28,6 +28,9 @@
                     @endif
 
                     @auth
+                        @if (auth()->user()->isTutor() && Route::has('tutor.courses.index'))
+                            <a class="nav-link" href="{{ route('tutor.courses.index') }}">Teach</a>
+                        @endif
                         @if (Route::has('dashboard'))
                             <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
                         @endif
