@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -115,5 +116,109 @@ class AuthTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();
+    }
+
+    public function test_an_account_is_locked_after_too_many_failed_attempts(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'lockme@example.com',
+            'password' => 'password123',
+        ]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/login')->post('/login', [
+                'email' => 'lockme@example.com',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => 'lockme@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertStringContainsString(
+            'temporarily locked',
+            session('errors')->first('email')
+        );
+
+        // Lockout is per account, even from a different IP.
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.99'])
+            ->from('/login')
+            ->post('/login', [
+                'email' => 'lockme@example.com',
+                'password' => 'password123',
+            ])
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_ip_rate_limiting_blocks_rapid_attempts(): void
+    {
+        User::factory()->create([
+            'email' => 'iplimit@example.com',
+            'password' => 'password123',
+        ]);
+
+        $ipKey = 'login:ip:127.0.0.1';
+        RateLimiter::clear($ipKey);
+
+        for ($i = 0; $i < 10; $i++) {
+            RateLimiter::hit($ipKey, 60);
+        }
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => 'iplimit@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString(
+            'Too many sign-in attempts from this IP address.',
+            session('errors')->first('email')
+        );
+        $this->assertGuest();
+    }
+
+    public function test_successful_login_clears_account_lockout_counter(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'clear@example.com',
+            'password' => 'password123',
+        ]);
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->from('/login')->post('/login', [
+                'email' => 'clear@example.com',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $this->post('/login', [
+            'email' => 'clear@example.com',
+            'password' => 'password123',
+        ])->assertRedirect(route('home'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->post('/logout');
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->from('/login')->post('/login', [
+                'email' => 'clear@example.com',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $this->post('/login', [
+            'email' => 'clear@example.com',
+            'password' => 'password123',
+        ])->assertRedirect(route('home'));
+
+        $this->assertAuthenticated();
     }
 }

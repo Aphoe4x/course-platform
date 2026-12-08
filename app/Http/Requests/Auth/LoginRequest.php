@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -26,6 +27,11 @@ class LoginRequest extends FormRequest
         ];
     }
 
+    private const ACCOUNT_LOCKOUT_ATTEMPTS = 5;
+    private const ACCOUNT_LOCKOUT_SECONDS = 900; // 15 minutes
+    private const IP_LIMIT_ATTEMPTS = 10;
+    private const IP_LIMIT_SECONDS = 60;
+
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -36,14 +42,22 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->accountThrottleKey(), self::ACCOUNT_LOCKOUT_SECONDS);
+            RateLimiter::hit($this->ipThrottleKey(), self::IP_LIMIT_SECONDS);
+
+            Log::warning('Failed login attempt.', [
+                'email' => Str::lower($this->string('email')->toString()),
+                'ip' => $this->ip(),
+                'user_agent' => (string) $this->userAgent(),
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->accountThrottleKey());
+        RateLimiter::clear($this->ipThrottleKey());
     }
 
     /**
@@ -51,22 +65,30 @@ class LoginRequest extends FormRequest
      */
     protected function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+        if (RateLimiter::tooManyAttempts($this->accountThrottleKey(), self::ACCOUNT_LOCKOUT_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($this->accountThrottleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'This account is temporarily locked after too many failed sign-in attempts. Try again in '.ceil($seconds / 60).' minute(s).',
+            ]);
         }
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        if (RateLimiter::tooManyAttempts($this->ipThrottleKey(), self::IP_LIMIT_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($this->ipThrottleKey());
 
-        throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+            throw ValidationException::withMessages([
+                'email' => 'Too many sign-in attempts from this IP address. Try again in '.$seconds.' second(s).',
+            ]);
+        }
     }
 
-    protected function throttleKey(): string
+    protected function accountThrottleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return 'login:account:'.Str::transliterate(Str::lower($this->string('email')));
+    }
+
+    protected function ipThrottleKey(): string
+    {
+        return 'login:ip:'.$this->ip();
     }
 }
