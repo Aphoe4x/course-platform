@@ -4,8 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title.' · CoursePlatform' : 'CoursePlatform — learn from working tutors' }}</title>
+    <title>{{ isset($title) ? $title.' - Learncraft' : 'Learncraft - learn from working tutors' }}</title>
     <meta name="description" content="{{ $description ?? 'Practical, project-based online courses. Watch lessons, download study materials and test yourself with quizzes.' }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -19,7 +22,7 @@
                             <path d="M6 10v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V10"/>
                         </svg>
                     </span>
-                    CoursePlatform
+                    Learncraft
                 </a>
 
                 <div class="nav-links">
@@ -74,7 +77,7 @@
                             <path d="M6 10v5.5c0 1.4 2.7 3 6 3s6-1.6 6-3V10"/>
                         </svg>
                     </span>
-                    CoursePlatform
+                    Learncraft
                 </a>
                 <span class="small muted">Learn a skill, finish the project.</span>
             </div>

@@ -1,6 +1,6 @@
-# CoursePlatform
+# Learncraft
 
-An online course platform built with Laravel. Tutors publish video lessons, study materials and auto-graded quizzes; students enrol, watch lessons, track their progress and take quizzes — all without a payment provider, cloud storage or any external API.
+An online course platform built with Laravel. Tutors publish video lessons, study materials and auto-graded quizzes; students enrol, watch lessons, track their progress and take quizzes, all without a payment provider, cloud storage or any external API.
 
 The interface is a small, deliberate design system: an `#f5f5f5` canvas, white cards, `#e8e8e8` borders and one blue accent (`#0972d5`).
 
