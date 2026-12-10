@@ -4,6 +4,12 @@ An online course platform built with Laravel. Tutors publish video lessons, stud
 
 The interface is a small, deliberate design system: an `#f5f5f5` canvas, white cards, `#e8e8e8` borders and one blue accent (`#0972d5`).
 
+## Demo
+
+This repo includes a Docker setup for a free demo deploy (for example on Render).
+
+Demo note: the demo is for showing the product. It is not ready for real users yet. The demo uses an ephemeral SQLite database and local file storage, so data and uploads can reset on restart or redeploy. For real users, host it on a proper server with a persistent database, persistent file storage, HTTPS, backups, mail, and production environment settings.
+
 ## What it does
 
 **For students**
@@ -86,3 +92,16 @@ tests/Feature                 Feature coverage for every flow above
 - Uploads are stored on the local `public` disk and served from `public/storage`; there is no cloud SDK.
 - Videos are rendered with a plain `<video>` element, so no player library is required.
 - Quizzes are graded on the server; correct answers are never sent to the browser before submission.
+
+## Deploy the demo (Render)
+
+1. Push this repo to GitHub.
+2. In Render, create a new Web Service from the repo.
+3. Choose Docker as the runtime.
+4. Set environment variables if needed:
+   - APP_ENV=production
+   - APP_DEBUG=false
+   - APP_URL=https://your-render-url.onrender.com
+5. Deploy.
+
+The container runs migrations and seeds demo data on each start, so the demo always has sample courses and accounts. Because free/demo storage is ephemeral, anything created during a demo session can disappear when the service restarts.
